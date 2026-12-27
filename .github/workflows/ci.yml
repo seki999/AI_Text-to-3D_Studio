@@ -68,12 +68,6 @@ jobs:
       - run: python -m uvicorn ai_worker.service:app --host 127.0.0.1 --port 8010 > worker-ci.log 2>&1 &
       - run: python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 > backend-ci.log 2>&1 &
       - run: cd frontend && npm run e2e -- --workers=1
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: browser-results
-          path: frontend/test-results
-
   windows-package-optional:
     if: github.event_name == 'workflow_dispatch' && inputs.build_windows_package
     runs-on: windows-latest
@@ -95,5 +89,6 @@ jobs:
       - run: ./scripts/build-desktop.ps1
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: forma-windows-local-test-msi
           path: release/FORMA-AI-3D-Studio-0.4.0-x64.msi
